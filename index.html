@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONLYBUBU - REGELE ȚÂȚELOR</title>
+    <link rel="icon" type="image/png" href="https://placehold.co/32x32/FF9800/FFFFFF?text=B&font=sans">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Lobster&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .font-lobster {
+            font-family: 'Lobster', cursive;
+        }
+        /* For the TikTok-style scroll snap */
+        .scroll-snap-container {
+            scroll-snap-type: y mandatory;
+            overflow-y: scroll;
+            height: calc(100vh - 100px); /* Adjust based on header/footer height */
+        }
+        .scroll-snap-child {
+            scroll-snap-align: start;
+            flex-shrink: 0;
+            height: 100%;
+        }
+        /* Custom scrollbar to be less intrusive */
+        .scroll-snap-container::-webkit-scrollbar {
+            width: 4px;
+        }
+        .scroll-snap-container::-webkit-scrollbar-thumb {
+            background-color: #FF9800;
+            border-radius: 20px;
+        }
+        /* Heart animation */
+        .like-btn.liked svg {
+            animation: heart-pulse 0.5s ease;
+            color: #ef4444; /* red-500 */
+        }
+        @keyframes heart-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        /* Lock overlay for locked content */
+        .locked-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 10;
+        }
+        /* Subscription modal */
+        .subscription-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <header class="bg-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center">
+                <img src="https://placehold.co/40x40/FF9800/FFFFFF?text=OB&font=sans" alt="OnlyBubu Logo" class="mr-2">
+                <h1 class="text-3xl font-lobster text-orange-500">OnlyBubu</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="wallet-display" class="bg-orange-100 px-3 py-1 rounded-full text-orange-700 font-bold">
+                    $<span id="wallet-amount">0</span>
+                </div>
+                <div class="w-10 h-10 bg-orange-200 rounded-full flex items-center justify-center text-orange-600 font-bold">
+                    B
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-6">
+        
+        <section class="bg-white rounded-xl shadow-lg p-6 mb-6 flex flex-col md:flex-row items-center gap-6">
+            <img src="./images/hornyy.png" alt="Bubu's Profile Picture" class="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-orange-400 object-cover">
+            <div class="text-center md:text-left">
+                <h2 class="text-3xl font-bold">BUBU</h2>
+                <p class="text-gray-500 mt-1">@regelețâțelor</p>
+                <p class="mt-2 max-w-lg">Da, eu sunt Bubu, AM VENIT CA SĂ ȚI-O SCOL! 😏... Am o relație de dragoste cu partenerul meu de viață, Pedo 💕</p>
+                <div class="mt-4 flex justify-center md:justify-start gap-6 text-center">
+                    <div>
+                        <p class="font-bold text-xl">1.2M</p>
+                        <p class="text-sm text-gray-500">Fallowers</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-xl">69</p>
+                        <p class="text-sm text-gray-500">Filmulețe</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-xl">42.0M</p>
+                        <p class="text-sm text-gray-500">Licheuri</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="mb-6 bg-white p-1 rounded-full shadow-inner flex max-w-xs mx-auto">
+            <button id="show-gallery-btn" class="w-1/2 py-2 text-center rounded-full bg-orange-500 text-white font-semibold transition-all">Gallery</button>
+            <button id="show-bubushorts-btn" class="w-1/2 py-2 text-center rounded-full text-gray-600 font-semibold transition-all">BubuShorts</button>
+        </div>
+
+        <div id="content-area">
+            <div id="gallery-view">
+                <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    </div>
+            </div>
+
+            <div id="bubushorts-view" class="hidden">
+                 <div id="bubushorts-container" class="scroll-snap-container bg-black rounded-lg max-w-md mx-auto shadow-2xl">
+                    </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-6 mt-8 border-t border-gray-200">
+        <p class="text-gray-500">&copy; 2025 ONLYBUBU. All Rights Reserved. &copy; mi se scurge țâța. 😉</p>
+    </footer>
+
+    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-75 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col md:flex-row">
+            <div id="modal-media" class="w-full md:w-2/3 bg-black flex items-center justify-center rounded-t-lg md:rounded-l-lg md:rounded-tr-none">
+                </div>
+            <div class="w-full md:w-1/3 p-4 flex flex-col">
+                <div class="flex-shrink-0">
+                    <div class="flex items-center gap-3 mb-3">
+                        <img src="https://placehold.co/40x40/FF9800/FFFFFF?text=B&font=sans" class="w-10 h-10 rounded-full" alt="Bubu">
+                        <div>
+                            <p class="font-bold">BUBU</p>
+                            <p id="modal-caption" class="text-sm text-gray-600">Caption goes here...</p>
+                        </div>
+                    </div>
+                    <button id="modal-like-btn" class="like-btn w-full mb-3 flex items-center justify-center gap-2 py-2 px-4 border border-gray-300 rounded-lg hover:bg-gray-100 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-600"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                        <span id="modal-like-count">0</span> Likes
+                    </button>
+                    <h3 class="font-bold text-lg mb-2">Commentz</h3>
+                </div>
+
+                <div id="modal-comments" class="flex-grow overflow-y-auto pr-2 space-y-3">
+                    </div>
+                
+                <div class="flex-shrink-0 mt-4 pt-4 border-t">
+                    <form id="comment-form" class="flex gap-2">
+                        <input type="text" id="comment-input" placeholder="Add a sussy comment..." class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400" required>
+                        <button type="submit" class="bg-orange-500 text-white font-bold p-2 rounded-lg hover:bg-orange-600 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <button id="modal-close" class="absolute top-4 right-4 text-white text-4xl">&times;</button>
+    </div>
+
+    <div id="subscription-modal" class="subscription-modal hidden">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+            <h2 class="text-2xl font-bold text-center mb-4">Unlock Bubu Supreme Content!</h2>
+            <div class="text-center mb-6">
+                <p class="text-gray-600 mb-4">You've reached exclusive content. Subscribe now to access all of Bubu's sussy content.</p>
+                <p class="text-lg font-bold">Cost: $250</p>
+                <p class="text-sm text-gray-500">Your wallet: $<span id="wallet-in-modal">0</span></p>
+            </div>
+            <div class="flex justify-center gap-4">
+                <button id="cancel-subscription" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition">Maybe Later</button>
+                <button id="confirm-subscription" class="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition">Subscribe Now!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- DATABASE SIMULATION (using localStorage) ---
+            const DB_KEY = 'onlyBubuData';
+            const WALLET_KEY = 'onlyBubuWallet';
+            const SUBSCRIPTION_KEY = 'onlyBubuSubscription';
+            let posts = [];
+
+            // --- INITIAL DUMMY DATA ---
+            // IMPORTANT: Replace 'src' paths with your actual local file paths.
+            // Create folders named 'images' and 'videos' in the same directory as this HTML file.
+            const initialData = [
+                {
+                    id: 1,
+                    type: 'video',
+                    src: './videos/bubu4.mp4', // Image content
+                    thumbnail: './images/bubu1.png', // Image is its own thumbnail
+                    caption: 'Felt cute, might delete later... 😉',
+                    likes: 69000,
+                    locked: false, // Not locked
+                    comments: [
+                        { id: 1, user: 'Michiduț', text: 'Îmi fac zece conturi si mă mai uit de 69 de ori!', likes: 123 },
+                        { id: 2, user: 'Tole Tole', text: 'Bubu you are a legend, BOBUX BOBUX BOBUX BOBUX!', likes: 45 },
+                    ]
+                },
+                {
+                    id: 2,
+                    type: 'video',
+                    src: './videos/bubu1.mp4', // Preview video content
+                    // NOTE: You must create a file named 'bubu1-thumb.jpg' in your 'images' folder.
+                    thumbnail: './images/bubu1-thumb.jpg', // Thumbnail for the video
+                    caption: 'Just vibing, you know? (FREE PREVIEW)',
+                    likes: 120000,
+                    locked: false, // This is the public preview video
+                    comments: [
+                        { id: 1, user: 'Pedo', text: 'Băiiii, CE CUR ZEMOS AI DRAGOSTEA MEA!!! 🤑', likes: 420 },
+                    ]
+                },
+                {
+                    id: 3,
+                    type: 'image',
+                    src: './images/bubu2.png',
+                    thumbnail: './images/bubu2.png',
+                    caption: 'Contemplating sussy things.',
+                    likes: 85000,
+                    locked: true, // Locked content
+                    comments: []
+                },
+                {
+                    id: 4,
+                    type: 'image',
+                    src: './images/bubu3.png',
+                    thumbnail: './images/bubu3.png',
+                    caption: 'Good morning world!',
+                    likes: 92000,
+                    locked: true, // Locked content
+                    comments: []
+                },
+                {
+                    id: 5,
+                    type: 'video',
+                    src: './videos/bubu2.mp4', // Locked video content
+                    // NOTE: You must create a file named 'bubu2-thumb.jpg' in your 'images' folder.
+                    thumbnail: './images/bubu2-thumb.jpg', // Thumbnail for the video
+                    caption: 'Watch me cook up some trouble 🍳',
+                    likes: 250000,
+                    locked: true, // Locked content
+                    comments: [
+                        { id: 1, user: 'Chef_Boy', text: 'Is that even edible?', likes: 50 },
+                        { id: 2, user: 'FoodieGirl', text: 'I\'m scared and intrigued.', likes: 75 },
+                    ]
+                },
+                {
+                    id: 6,
+                    type: 'video',
+                    src: './videos/bubu3.mp4',
+                    thumbnail: './images/bubu4.png',
+                    caption: 'Dadeam gonn...',
+                    likes: 78000,
+                    locked: true, // Locked content
+                    comments: []
+                },
+            ];
+            
+            function loadData() {
+                const storedData = localStorage.getItem(DB_KEY);
+                if (storedData) {
+                    posts = JSON.parse(storedData);
+                } else {
+                    posts = initialData;
+                    saveData();
+                }
+            }
+
+            function saveData() {
+                localStorage.setItem(DB_KEY, JSON.stringify(posts));
+            }
+
+            // --- WALLET AND SUBSCRIPTION MANAGEMENT ---
+            function initializeWallet() {
+                if (!localStorage.getItem(WALLET_KEY)) {
+                    localStorage.setItem(WALLET_KEY, '250'); // New users start with $250
+                }
+                if (!localStorage.getItem(SUBSCRIPTION_KEY)) {
+                    localStorage.setItem(SUBSCRIPTION_KEY, 'false'); // New users are not subscribed
+                }
+                updateWalletDisplay();
+            }
+
+            function updateWalletDisplay() {
+                const walletAmount = localStorage.getItem(WALLET_KEY) || '0';
+                document.getElementById('wallet-amount').textContent = walletAmount;
+                document.getElementById('wallet-in-modal').textContent = walletAmount;
+            }
+
+            function isSubscribed() {
+                return localStorage.getItem(SUBSCRIPTION_KEY) === 'true';
+            }
+
+            function subscribe() {
+                const wallet = parseInt(localStorage.getItem(WALLET_KEY) || '0');
+                const cost = 250;
+                if (wallet >= cost) {
+                    localStorage.setItem(WALLET_KEY, (wallet - cost).toString());
+                    localStorage.setItem(SUBSCRIPTION_KEY, 'true');
+                    updateWalletDisplay();
+                    return true;
+                }
+                return false;
+            }
+
+            // --- UI ELEMENTS ---
+            const galleryGrid = document.getElementById('gallery-grid');
+            const bubushortsContainer = document.getElementById('bubushorts-container');
+            const modal = document.getElementById('modal');
+            const modalMedia = document.getElementById('modal-media');
+            const modalCaption = document.getElementById('modal-caption');
+            const modalLikeBtn = document.getElementById('modal-like-btn');
+            const modalLikeCount = document.getElementById('modal-like-count');
+            const modalComments = document.getElementById('modal-comments');
+            const commentForm = document.getElementById('comment-form');
+            const commentInput = document.getElementById('comment-input');
+            const modalClose = document.getElementById('modal-close');
+            const subscriptionModal = document.getElementById('subscription-modal');
+            const cancelSubscriptionBtn = document.getElementById('cancel-subscription');
+            const confirmSubscriptionBtn = document.getElementById('confirm-subscription');
+
+            let currentPostId = null;
+            let previewVideoEnded = false;
+
+            // --- RENDER FUNCTIONS ---
+            function renderGallery() {
+                galleryGrid.innerHTML = '';
+                posts.forEach(post => {
+                    const postElement = document.createElement('div');
+                    postElement.className = 'relative group aspect-square bg-gray-200 rounded-lg overflow-hidden cursor-pointer shadow-md hover:shadow-xl transition-shadow';
+                    postElement.dataset.postId = post.id;
+
+                    const thumbnailSrc = post.thumbnail; // Use the dedicated thumbnail
+                    const isLocked = post.locked && !isSubscribed();
+                    
+                    postElement.innerHTML = `
+                        <img src="${thumbnailSrc}" alt="${post.caption}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center">
+                            <div class="text-white text-center opacity-0 group-hover:opacity-100 transition-opacity p-2">
+                                <p class="font-bold flex items-center justify-center gap-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="text-white"><path d="M12 20.364l-1.45-1.32C5.4 14.364 2 11.273 2 7.5 2 4.42 4.42 2 7.5 2c1.74 0 3.41.81 4.5 2.09C13.09 2.81 14.76 2 16.5 2 19.58 2 22 4.42 22 7.5c0 3.773-3.4 6.864-8.55 11.544L12 20.364z"/></svg>
+                                    ${post.likes.toLocaleString()}
+                                </p>
+                                <p class="flex items-center justify-center gap-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="text-white"><path d="M21 4H3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h15l4 4V5a1 1 0 0 0-1-1zm-4 10H7v-2h10v2zm0-4H7V8h10v2z"/></svg>
+                                    ${post.comments.length}
+                                </p>
+                            </div>
+                        </div>
+                        ${post.type === 'video' ? `
+                            <div class="absolute top-2 right-2 bg-black bg-opacity-50 rounded-full p-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="text-white"><path d="M10 16.5v-9l6 4.5-6 4.5zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                            </div>
+                        ` : ''}
+                        ${isLocked ? `
+                            <div class="locked-overlay">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" class="text-white mb-2"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM12 17c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM15.1 8H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                                <p class="text-lg font-bold">Locked Content</p>
+                                <p class="text-sm">Subscribe to unlock</p>
+                            </div>
+                        ` : ''}
+                    `;
+                    
+                    postElement.addEventListener('click', () => openModal(post.id));
+                    galleryGrid.appendChild(postElement);
+                });
+            }
+            
+            function renderBubuShorts() {
+                bubushortsContainer.innerHTML = '';
+                const videoPosts = posts.filter(p => p.type === 'video');
+                videoPosts.forEach(post => {
+                    const postElement = document.createElement('div');
+                    postElement.className = 'scroll-snap-child relative w-full h-full flex items-center justify-center';
+                    const isLocked = post.locked && !isSubscribed();
+                    
+                    // Display locked content thumbnail in BubuShorts if locked
+                    const mediaSource = isLocked ? post.thumbnail : post.src;
+                    const mediaTag = isLocked 
+                        ? `<img src="${mediaSource}" class="w-full h-full object-cover">` 
+                        : `<video class="w-full h-full object-contain" loop playsinline controls src="${mediaSource}"></video>`;
+                        
+                    postElement.innerHTML = `
+                        ${mediaTag}
+                        <div class="absolute bottom-0 left-0 p-4 text-white bg-gradient-to-t from-black/50 to-transparent w-full">
+                            <h3 class="font-bold">@the_real_bubu</h3>
+                            <p class="text-sm">${post.caption}</p>
+                        </div>
+                        <div class="absolute right-2 bottom-20 flex flex-col items-center gap-4">
+                            <button class="text-center text-white like-btn-short" data-post-id="${post.id}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.364l-1.45-1.32C5.4 14.364 2 11.273 2 7.5 2 4.42 4.42 2 7.5 2c1.74 0 3.41.81 4.5 2.09C13.09 2.81 14.76 2 16.5 2 19.58 2 22 4.42 22 7.5c0 3.773-3.4 6.864-8.55 11.544L12 20.364z"/></svg>
+                                <span class="text-sm font-semibold">${post.likes.toLocaleString()}</span>
+                            </button>
+                            <button class="text-center text-white" data-post-id="${post.id}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M21 4H3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h15l4 4V5a1 1 0 0 0-1-1zm-4 10H7v-2h10v2zm0-4H7V8h10v2z"/></svg>
+                                <span class="text-sm font-semibold">${post.comments.length}</span>
+                            </button>
+                        </div>
+                        ${isLocked ? `
+                            <div class="locked-overlay" data-post-id="${post.id}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" class="text-white mb-2"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM12 17c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM15.1 8H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                                <p class="text-lg font-bold">Locked Content</p>
+                                <p class="text-sm">Subscribe to unlock</p>
+                            </div>
+                        ` : ''}
+                    `;
+                    bubushortsContainer.appendChild(postElement);
+
+                    // Add click event for the overlay to prompt subscription
+                    if (isLocked) {
+                        postElement.querySelector('.locked-overlay').addEventListener('click', () => {
+                            subscriptionModal.classList.remove('hidden');
+                        });
+                    }
+                    
+                    // Add like functionality for BubuShorts
+                    const likeBtn = postElement.querySelector('.like-btn-short');
+                    likeBtn.addEventListener('click', () => {
+                        const postId = parseInt(likeBtn.dataset.postId);
+                        const post = posts.find(p => p.id === postId);
+                        if (post && (!post.locked || isSubscribed())) {
+                            post.likes++;
+                            saveData();
+                            renderBubuShorts();
+                            renderGallery();
+                        } else if (post.locked) {
+                            subscriptionModal.classList.remove('hidden');
+                        }
+                    });
+                });
+
+                // Intersection Observer to play videos when they are in view
+                const videos = bubushortsContainer.querySelectorAll('video');
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        // Check if the intersecting element is not part of a locked overlay
+                        const isLocked = entry.target.closest('.scroll-snap-child').querySelector('.locked-overlay');
+                        
+                        if (entry.isIntersecting && !isLocked) {
+                            entry.target.play().catch(e => console.log("Autoplay was prevented."));
+                        } else {
+                            entry.target.pause();
+                            entry.target.currentTime = 0; // Rewind for next view
+                        }
+                    });
+                }, { threshold: 0.5 });
+
+                videos.forEach(video => observer.observe(video));
+            }
+
+            // --- MODAL LOGIC ---
+            function openModal(postId) {
+                currentPostId = postId;
+                const post = posts.find(p => p.id === postId);
+                if (!post) return;
+                
+                // Check if content is locked
+                if (post.locked && !isSubscribed()) {
+                    // ID 2 is now a public post, so only IDs 3, 4, 5, 6 will trigger the lock
+                    if (post.id === 2) {
+                        // This case should no longer be needed as ID 2 is unlocked, but kept for logic safety
+                        showContent(post);
+                    } else {
+                        // Show subscription modal for any other locked content
+                        subscriptionModal.classList.remove('hidden');
+                        return;
+                    }
+                } else {
+                    showContent(post);
+                }
+            }
+            
+            function showContent(post) {
+                modalMedia.innerHTML = '';
+                if (post.type === 'image') {
+                    modalMedia.innerHTML = `<img src="${post.src}" class="max-h-full max-w-full object-contain">`;
+                } else {
+                    // Check for video
+                    const isPreview = post.id === 2 && !isSubscribed();
+                    const videoElement = `<video id="modal-video-${post.id}" src="${post.src}" class="max-h-full max-w-full object-contain" controls ${isPreview ? '' : 'autoplay loop'}></video>`;
+                    modalMedia.innerHTML = videoElement;
+
+                    // Add preview end listener if it's the public video
+                    if (post.id === 2 && !isSubscribed()) {
+                        const video = document.getElementById(`modal-video-${post.id}`);
+                        video.addEventListener('ended', () => {
+                            previewVideoEnded = true;
+                            // Show subscription modal after preview ends
+                            video.pause(); // Stop the video
+                            setTimeout(() => {
+                                closeModal();
+                                subscriptionModal.classList.remove('hidden');
+                            }, 500);
+                        }, { once: true });
+                    }
+                }
+                
+                modalCaption.textContent = post.caption;
+                updateLikeButton(post);
+                renderComments(post);
+
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+                currentPostId = null;
+                // Stop video playback when closing
+                const video = modalMedia.querySelector('video');
+                if (video) video.pause();
+                modalMedia.innerHTML = ''; // Clear media content
+            }
+
+            function updateLikeButton(post) {
+                modalLikeCount.textContent = post.likes.toLocaleString();
+                // A simple way to track liked status for the session (doesn't persist)
+                if (modalLikeBtn.dataset.liked === 'true') {
+                    modalLikeBtn.classList.add('liked');
+                } else {
+                    modalLikeBtn.classList.remove('liked');
+                }
+            }
+            
+            function renderComments(post) {
+                modalComments.innerHTML = '';
+                if (post.comments.length === 0) {
+                    modalComments.innerHTML = `<p class="text-gray-500 text-center italic">leave your friendly gooning rating... 💦</p>`;
+                    return;
+                }
+                post.comments.forEach(comment => {
+                    const commentEl = document.createElement('div');
+                    commentEl.className = 'flex items-start gap-2';
+                    commentEl.innerHTML = `
+                        <div class="w-8 h-8 bg-orange-100 rounded-full flex-shrink-0 flex items-center justify-center text-orange-600 font-bold text-sm">${comment.user.charAt(0)}</div>
+                        <div class="flex-grow">
+                            <p><span class="font-semibold">${comment.user}</span> ${comment.text}</p>
+                            <div class="text-xs text-gray-500 mt-1">
+                                <button class="hover:underline comment-like-btn" data-comment-id="${comment.id}">Like</button> &middot; <span>${comment.likes} likes</span>
+                            </div>
+                        </div>
+                    `;
+                    modalComments.appendChild(commentEl);
+                });
+            }
+
+            // --- EVENT LISTENERS ---
+            modalClose.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            modalLikeBtn.addEventListener('click', () => {
+                const post = posts.find(p => p.id === currentPostId);
+                if (!post) return;
+                
+                // Prevent liking locked content if not subscribed
+                if (post.locked && !isSubscribed()) {
+                    subscriptionModal.classList.remove('hidden');
+                    return;
+                }
+
+                // Simple toggle for the session
+                if (modalLikeBtn.dataset.liked === 'true') {
+                    post.likes--;
+                    modalLikeBtn.dataset.liked = 'false';
+                } else {
+                    post.likes++;
+                    modalLikeBtn.dataset.liked = 'true';
+                }
+                
+                updateLikeButton(post);
+                saveData();
+                renderGallery(); // Re-render to update gallery counts
+                renderBubuShorts(); // Re-render to update BubuShorts counts
+            });
+            
+            modalComments.addEventListener('click', (e) => {
+                if (e.target.classList.contains('comment-like-btn')) {
+                    const post = posts.find(p => p.id === currentPostId);
+                    
+                    // Prevent liking comments on locked content if not subscribed
+                    if (post.locked && !isSubscribed()) {
+                        subscriptionModal.classList.remove('hidden');
+                        return;
+                    }
+
+                    const commentId = parseInt(e.target.dataset.commentId, 10);
+                    const comment = post.comments.find(c => c.id === commentId);
+                    if (comment) {
+                        comment.likes++;
+                        saveData();
+                        renderComments(post); // Re-render comments with new like count
+                    }
+                }
+            });
+
+            commentForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const post = posts.find(p => p.id === currentPostId);
+                
+                // Prevent commenting on locked content if not subscribed
+                if (post.locked && !isSubscribed()) {
+                    subscriptionModal.classList.remove('hidden');
+                    return;
+                }
+
+                const text = commentInput.value.trim();
+                if (!text || !post) return;
+
+                const newComment = {
+                    id: Date.now(), // simple unique id
+                    user: 'You', // Or get from a user profile
+                    text: text,
+                    likes: 0
+                };
+                post.comments.push(newComment);
+                saveData();
+                renderComments(post);
+                renderGallery(); // Update counts
+                renderBubuShorts(); // Update BubuShorts counts
+                commentInput.value = '';
+            });
+            
+            // --- SUBSCRIPTION MODAL LOGIC ---
+            cancelSubscriptionBtn.addEventListener('click', () => {
+                subscriptionModal.classList.add('hidden');
+            });
+
+            confirmSubscriptionBtn.addEventListener('click', () => {
+                if (subscribe()) {
+                    subscriptionModal.classList.add('hidden');
+                    // Re-render everything to unlock content
+                    renderGallery();
+                    renderBubuShorts();
+                    // If the modal was open on a locked post, re-open it to show the content
+                    if (currentPostId) {
+                        const post = posts.find(p => p.id === currentPostId);
+                        if (post && post.locked) {
+                            closeModal(); // Close the old one which was showing a blank/preview
+                            openModal(currentPostId); // Re-open to show the unlocked version
+                        }
+                    }
+                    alert('Subscription successful! Enjoy all of Bubu\'s sussy content!');
+                } else {
+                    alert('Not enough money in your wallet! The subscription costs $250.');
+                }
+            });
+            
+            // --- VIEW TOGGLE LOGIC ---
+            const showGalleryBtn = document.getElementById('show-gallery-btn');
+            const showBubushortsBtn = document.getElementById('show-bubushorts-btn');
+            const galleryView = document.getElementById('gallery-view');
+            const bubushortsView = document.getElementById('bubushorts-view');
+            
+            showGalleryBtn.addEventListener('click', () => {
+                galleryView.classList.remove('hidden');
+                bubushortsView.classList.add('hidden');
+                showGalleryBtn.classList.add('bg-orange-500', 'text-white');
+                showBubushortsBtn.classList.remove('bg-orange-500', 'text-white');
+            });
+            
+            showBubushortsBtn.addEventListener('click', () => {
+                galleryView.classList.add('hidden');
+                bubushortsView.classList.remove('hidden');
+                showBubushortsBtn.classList.add('bg-orange-500', 'text-white');
+                showGalleryBtn.classList.remove('bg-orange-500', 'text-white');
+                renderBubuShorts(); // Render (and start observer) only when switching
+            });
+            
+
+            // --- INITIALIZATION ---
+            loadData();
+            initializeWallet();
+            renderGallery();
+        });
+    </script>
+</body>
+</html>
